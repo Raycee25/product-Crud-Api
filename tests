@@ -1,1 +1,40 @@
-tests
+const test = require("node:test");
+const assert = require("node:assert");
+const app = require("../src/app");
+
+test("product CRUD flow", async (t) => {
+  const server = app.listen(0);
+  t.after(() => server.close());
+  const base = `http://localhost:${server.address().port}/products`;
+
+  const send = (method, url, body) =>
+    fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: body && JSON.stringify(body),
+    });
+
+  let res = await send("POST", base, { name: "Laptop", price: 500 });
+  assert.strictEqual(res.status, 201);
+  const { id } = await res.json();
+
+  res = await send("GET", base);
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual((await res.json()).length, 1);
+
+  res = await send("GET", `${base}/${id}`);
+  assert.strictEqual(res.status, 200);
+
+  res = await send("PUT", `${base}/${id}`, { price: 450 });
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual((await res.json()).price, 450);
+
+  res = await send("POST", base, { name: "" });
+  assert.strictEqual(res.status, 400);
+
+  res = await send("DELETE", `${base}/${id}`);
+  assert.strictEqual(res.status, 204);
+
+  res = await send("GET", `${base}/${id}`);
+  assert.strictEqual(res.status, 404);
+});
