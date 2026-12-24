@@ -19,4 +19,4 @@ A REST API built with Express.js using in-memory storage.
 | DELETE | /products/:id | Delete a product  |
 
 ## Sample body
-    { "name": "hard disk", "price": 500, "description": "14-inch" }
+    { "name": "Laptop", "price": 500, "description": "14-inch" }
