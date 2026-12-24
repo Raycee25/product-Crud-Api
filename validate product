@@ -1,0 +1,43 @@
+// partial = true lets an update send only the fields being changed
+const validateProduct =
+  ({ partial = false } = {}) =>
+  (req, res, next) => {
+    const { name, price, description } = req.body || {};
+    const errors = [];
+    const product = {};
+
+    if (name !== undefined || !partial) {
+      if (typeof name !== "string" || !name.trim()) {
+        errors.push("name is required and must be a non-empty string");
+      } else {
+        product.name = name.trim();
+      }
+    }
+
+    if (price !== undefined || !partial) {
+      if (!Number.isFinite(price) || price < 0) {
+        errors.push("price is required and must be a number of 0 or more");
+      } else {
+        product.price = price;
+      }
+    }
+
+    if (description !== undefined) {
+      if (typeof description !== "string") {
+        errors.push("description must be a string");
+      } else {
+        product.description = description.trim();
+      }
+    }
+
+    if (!errors.length && !Object.keys(product).length) {
+      errors.push("provide at least one of: name, price, description");
+    }
+
+    if (errors.length) return res.status(400).json({ errors });
+
+    req.product = product;
+    next();
+  };
+
+module.exports = validateProduct;
