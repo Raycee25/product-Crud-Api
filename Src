@@ -1,1 +1,18 @@
-src
+const express = require("express");
+const controller = require("../controllers/productController");
+const validateProduct = require("../middleware/validateProduct");
+
+const router = express.Router();
+
+router
+  .route("/")
+  .get(controller.getAllProducts)
+  .post(validateProduct(), controller.createProduct);
+
+router
+  .route("/:id")
+  .get(controller.getProductById)
+  .put(validateProduct({ partial: true }), controller.updateProduct)
+  .delete(controller.deleteProduct);
+
+module.exports = router;
